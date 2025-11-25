@@ -127,9 +127,10 @@ FAKTOR_KOTA = {
 # WARNA PER JENIS TRANSPORTASI
 # =========================
 WARNA_TRANSPORT = {
-    "Truck": "#38a169",   # hijau
-    "Kereta": "#3182ce",  # biru
-    "Pesawat": "#805ad5", # ungu
+    "Truck": "#38a169",    # hijau
+    "Kereta": "#3182ce",   # biru
+    "Pesawat": "#805ad5",  # ungu
+    "Kapal": "#facc15",    # kuning
 }
 
 
@@ -139,11 +140,15 @@ WARNA_TRANSPORT = {
 class Transportasi:
     def __init__(self, nama, merek_list, tarif_per_kg, kecepatan):
         self.nama = nama
-        self.merek_list = merek_list
+        self.merek_list = merek_list   # sekarang dict: {merek: tarif_per_kg}
         self.tarif_per_kg = tarif_per_kg
         self.kecepatan = kecepatan  # km/jam
 
     def hitung_harga(self, berat):
+        # tidak dipakai lagi (tarif per merek dipakai langsung),
+        # tapi biarkan kalau suatu saat mau dipakai lagi
+        if self.tarif_per_kg is None:
+            return 0
         return berat * self.tarif_per_kg
 
     def hitung_estimasi_otomatis(self, jarak_km):
@@ -163,8 +168,33 @@ class Truck(Transportasi):
     def __init__(self):
         super().__init__(
             "Truck",
-            ["Hino Ranger", "Isuzu Giga", "Mitsubishi Fuso", "Toyota Dyna"],
-            tarif_per_kg=5000,
+            {
+                "Hino Ranger FM": 5800,
+                "Hino Ranger FL": 5800,
+                "Hino Ranger FG": 5500,
+                "Hino Dutro": 5000,
+                "Isuzu Giga": 5800,
+                "Isuzu Elf NLR": 5000,
+                "Isuzu Elf NMR": 5000,
+                "Isuzu Traga": 4000,
+                "Fuso Fighter": 5500,
+                "Mitsubishi Colt": 5000,
+                "Mercedes Benz Axor": 6000,
+                "UD Quester CDE": 5800,
+                "UD Kuzer RKE": 5000,
+                "UD Quester CWE": 5500,
+                "Faw Jh6": 5500,
+                "Volvo FH": 6000,
+                "Volvo FM": 6000,
+                "Scania P": 6250,
+                "Scania R": 6500,
+                "Scania G": 6000,
+                "Scania S": 6500,
+                "Toyota Dyna": 5000,
+                "Shacman X3000": 5500,
+                "Tata Ultra 1014": 4000
+            },
+            tarif_per_kg=None,   # tidak dipakai lagi
             kecepatan=60
         )
 
@@ -173,8 +203,14 @@ class Kereta(Transportasi):
     def __init__(self):
         super().__init__(
             "Kereta Api",
-            ["KAI Logistik Cargo", "KAI Parcel", "KAI Freight"],
-            tarif_per_kg=4000,
+            {
+                "KAI Logistik Cargo": 4200,
+                "KAI Parcel": 4000,
+                "KAI Cargo Express": 4700,
+                "KAI Cargo Reguler": 4100,
+                "KAI Freight": 4500
+            },
+            tarif_per_kg=None,
             kecepatan=80
         )
 
@@ -183,9 +219,48 @@ class Pesawat(Transportasi):
     def __init__(self):
         super().__init__(
             "Pesawat",
-            ["Garuda Cargo", "Citilink Cargo", "Lion Cargo", "Batik Air Cargo"],
-            tarif_per_kg=12000,
+            {
+                "Garuda Cargo": 16000,
+                "Citilink Cargo": 14000,
+                "Lion Cargo": 13000,
+                "Batik Air Cargo": 15000,
+                "Cardig Air": 11000,
+                "My Indo Airlines": 12000,
+                "Tri-M.G": 10000
+            },
+            tarif_per_kg=None,
             kecepatan=700
+        )
+
+
+class Kapal(Transportasi):
+    def __init__(self):
+        super().__init__(
+            "Kapal Laut",
+            {
+                "Pelni Cargo": 2500,
+                "Dharma Lautan Utama": 2700,
+                "Tanto Intim Line": 2700,
+                "Meratus Line": 2700,
+                "Temas Line / Temas Shipping": 2700,
+                "Samudera Indonesia": 2700,
+                "Tanto Subur": 2700,
+                "Pertamina International Shipping": 2700,
+                "Berlian Laju Tanker": 2700,
+                "Waruna Nusa Sentana": 2700,
+                "Soechi Lines": 2700,
+                "LCT Nusantara": 2700,
+                "Maersk Line": 3500,
+                "Evergreen Marine": 3500,
+                "Hapag-Lloyd": 3300,
+                "Wan Hai Lines": 3300,
+                "MSC (Mediterranean Shipping Co)": 3300,
+                "ONE (Ocean Network Express)": 3300,
+                "Arpeni Pratama Ocean Line": 2700,
+                "SPIL Cargo": 3000
+            },
+            tarif_per_kg=None,
+            kecepatan=30
         )
 
 
@@ -206,6 +281,7 @@ class CargoFlowApp:
             "Truck": Truck(),
             "Kereta": Kereta(),
             "Pesawat": Pesawat(),
+            "Kapal": Kapal(),
         }
 
         self.riwayat_pengiriman = []
@@ -498,8 +574,11 @@ class CargoFlowApp:
     def update_merek(self, event):
         jenis = self.cb_transport.get()
         transport = self.transport_options[jenis]
-        self.cb_merek.config(values=transport.merek_list)
-        if transport.merek_list:
+
+        # merek_list sekarang dict: {merek: tarif}
+        merek_list = list(transport.merek_list.keys())
+        self.cb_merek.config(values=merek_list)
+        if merek_list:
             self.cb_merek.current(0)
 
         # update warna indikator transport
@@ -546,8 +625,9 @@ class CargoFlowApp:
             messagebox.showerror("Error", "Jarak kota tidak ada di database.")
             return
 
-        # Hitung harga + faktor kota
-        harga_dasar = transport.hitung_harga(berat)
+        # Hitung harga + faktor kota (pakai tarif per merek)
+        tarif_merek = transport.merek_list[merek]
+        harga_dasar = tarif_merek * berat
         faktor_asal = FAKTOR_KOTA.get(asal, 1.0)
         faktor_tujuan = FAKTOR_KOTA.get(tujuan, 1.0)
         faktor_rata2 = (faktor_asal + faktor_tujuan) / 2
