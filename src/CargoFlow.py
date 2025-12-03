@@ -50,7 +50,7 @@ JARAK_KOTA = {
     ("Palembang", "Bandar Lampung"): 250,
     ("Pontianak", "Singkawang"): 145,
     ("Pontianak", "Ketapang"): 280,
-    ("Pontianak", "Samarinda"): 1100,  # via kapal + jalur darat
+    ("Pontianak", "Samarinda"): 1100, 
     ("Pontianak", "Balikpapan"): 1200,
     ("Balikpapan", "Samarinda"): 115,
     ("Balikpapan", "Banjarmasin"): 450,
@@ -109,44 +109,31 @@ JARAK_KOTA = {
     ("Jakarta", "Sorong"): 2750,
 }
 
-# Daftar kota unik untuk Combobox Asal & Tujuan
 DAFTAR_KOTA = sorted({kota for pair in JARAK_KOTA.keys() for kota in pair})
 
-# =========================
-# FAKTOR HARGA PER KOTA
-# =========================
+
 FAKTOR_KOTA = {
     "Jakarta": 1.20,
     "Bandung": 1.10,
     "Surabaya": 1.15,
     "Yogyakarta": 1.05,
-    # kota lain otomatis 1.0
 }
 
-# =========================
-# WARNA PER JENIS TRANSPORTASI
-# =========================
 WARNA_TRANSPORT = {
-    "Truck": "#38a169",    # hijau
-    "Kereta": "#3182ce",   # biru
-    "Pesawat": "#805ad5",  # ungu
-    "Kapal": "#facc15",    # kuning
+    "Truck": "#38a169",   
+    "Kereta": "#3182ce",  
+    "Pesawat": "#805ad5",  
+    "Kapal": "#facc15",    
 }
 
-
-# =========================
-# OOP BAGIAN BACKEND
-# =========================
 class Transportasi:
     def __init__(self, nama, merek_list, tarif_per_kg, kecepatan):
         self.nama = nama
-        self.merek_list = merek_list   # sekarang dict: {merek: tarif_per_kg}
+        self.merek_list = merek_list  
         self.tarif_per_kg = tarif_per_kg
-        self.kecepatan = kecepatan  # km/jam
+        self.kecepatan = kecepatan
 
     def hitung_harga(self, berat):
-        # tidak dipakai lagi (tarif per merek dipakai langsung),
-        # tapi biarkan kalau suatu saat mau dipakai lagi
         if self.tarif_per_kg is None:
             return 0
         return berat * self.tarif_per_kg
@@ -194,7 +181,7 @@ class Truck(Transportasi):
                 "Shacman X3000": 5500,
                 "Tata Ultra 1014": 4000
             },
-            tarif_per_kg=None,   # tidak dipakai lagi
+            tarif_per_kg=None,  
             kecepatan=60
         )
 
@@ -263,10 +250,6 @@ class Kapal(Transportasi):
             kecepatan=30
         )
 
-
-# =========================
-# GUI APLIKASI
-# =========================
 class CargoFlowApp:
     def __init__(self, root):
         self.root = root
@@ -274,8 +257,7 @@ class CargoFlowApp:
         self.root.geometry("900x650")
         self.root.resizable(True, True)
 
-        # tema awal (dark / light)
-        self.theme = "dark"
+        self.theme = "light"
 
         self.transport_options = {
             "Truck": Truck(),
@@ -287,19 +269,14 @@ class CargoFlowApp:
         self.riwayat_pengiriman = []
         self.tracking_database = {}
 
-        # status bar text
         self.status_var = tk.StringVar(value="Siap digunakan.")
 
         self.setup_ui()
         self.update_statusbar()
-
-    # Auto-capitalize tiap kata untuk nama barang
     def capitalize_each_word(self, var):
         text = var.get()
         if text:
             var.set(" ".join(word.capitalize() for word in text.split(" ")))
-
-    # Update pilihan tujuan berdasarkan kota asal (hanya yang ada di JARAK_KOTA)
     def update_tujuan(self, event=None):
         asal = self.cb_asal.get()
         if not asal:
@@ -325,12 +302,8 @@ class CargoFlowApp:
 
         self.status_var.set(f"Jam: {waktu}   |   Total Pengiriman: {total}")
 
-        # update setiap 1 detik
         self.root.after(1000, self.update_statusbar)
-
-    # ========================= UI =========================
     def setup_ui(self):
-        # --------- pilih warna berdasarkan tema ---------
         theme = self.theme
 
         if theme == "dark":
@@ -344,7 +317,7 @@ class CargoFlowApp:
             text_fg = "#e5e7eb"
             status_bg = "#020617"
             status_fg = "#e5e7eb"
-        else:  # light
+        else:  
             root_bg = "#e9f2ff"
             main_bg = "#e9f2ff"
             frame_bg = "#e9f2ff"
@@ -358,7 +331,6 @@ class CargoFlowApp:
 
         self.root.configure(bg=root_bg)
 
-        # Judul
         title = tk.Label(
             self.root,
             text="CargoFlow Manager",
@@ -377,11 +349,9 @@ class CargoFlowApp:
         )
         subtitle.pack(pady=(0, 10))
 
-        # Frame utama
         main_frame = tk.Frame(self.root, bg=main_bg)
         main_frame.pack(pady=5, padx=10, fill="both", expand=True)
 
-        # Frame input
         input_frame = tk.LabelFrame(
             main_frame,
             text=" Data Pengiriman ",
@@ -397,30 +367,25 @@ class CargoFlowApp:
         label_opts = {"bg": frame_bg, "fg": label_fg, "font": ("Segoe UI", 9)}
         entry_font = ("Segoe UI", 9)
 
-        # Nama barang
         tk.Label(input_frame, text="Nama Barang:", **label_opts).grid(row=0, column=0, sticky="w", pady=3)
         self.var_barang = tk.StringVar()
         self.ent_barang = tk.Entry(input_frame, textvariable=self.var_barang, width=30, font=entry_font)
         self.ent_barang.grid(row=0, column=1, pady=3, padx=5, sticky="w")
         self.var_barang.trace("w", lambda *args: self.capitalize_each_word(self.var_barang))
 
-        # Berat
         tk.Label(input_frame, text="Berat (kg):", **label_opts).grid(row=1, column=0, sticky="w", pady=3)
         self.ent_berat = tk.Entry(input_frame, width=30, font=entry_font)
         self.ent_berat.grid(row=1, column=1, pady=3, padx=5, sticky="w")
 
-        # Asal
         tk.Label(input_frame, text="Asal:", **label_opts).grid(row=2, column=0, sticky="w", pady=3)
         self.cb_asal = ttk.Combobox(input_frame, values=DAFTAR_KOTA, state="readonly", width=28)
         self.cb_asal.grid(row=2, column=1, pady=3, padx=5, sticky="w")
         self.cb_asal.bind("<<ComboboxSelected>>", self.update_tujuan)
 
-        # Tujuan
         tk.Label(input_frame, text="Tujuan:", **label_opts).grid(row=3, column=0, sticky="w", pady=3)
         self.cb_tujuan = ttk.Combobox(input_frame, state="readonly", width=28)
         self.cb_tujuan.grid(row=3, column=1, pady=3, padx=5, sticky="w")
 
-        # Transportasi
         tk.Label(input_frame, text="Transportasi:", **label_opts).grid(row=4, column=0, sticky="w", pady=3)
         self.cb_transport = ttk.Combobox(
             input_frame,
@@ -431,7 +396,6 @@ class CargoFlowApp:
         self.cb_transport.grid(row=4, column=1, pady=3, padx=5, sticky="w")
         self.cb_transport.bind("<<ComboboxSelected>>", self.update_merek)
 
-        # Label kecil indikator warna transport
         self.lbl_transport_color = tk.Label(
             input_frame,
             text="",
@@ -441,12 +405,10 @@ class CargoFlowApp:
         )
         self.lbl_transport_color.grid(row=4, column=2, padx=(5, 0), pady=3, sticky="w")
 
-        # Merek
         tk.Label(input_frame, text="Merek Kendaraan:", **label_opts).grid(row=5, column=0, sticky="w", pady=3)
         self.cb_merek = ttk.Combobox(input_frame, state="readonly", width=28)
         self.cb_merek.grid(row=5, column=1, pady=3, padx=5, sticky="w")
 
-        # Tombol
         button_frame = tk.Frame(main_frame, bg=main_bg)
         button_frame.pack(side="top", fill="x", pady=(5, 0))
 
@@ -479,8 +441,6 @@ class CargoFlowApp:
             command=self.open_tracking_window
         )
         self.btn_tracking.pack(side="left", padx=5, pady=5)
-
-        # Tombol toggle tema
         self.btn_theme = tk.Button(
             button_frame,
             text="Light Mode" if self.theme == "dark" else "Dark Mode",
@@ -495,8 +455,6 @@ class CargoFlowApp:
             command=self.toggle_theme
         )
         self.btn_theme.pack(side="right", padx=5, pady=5)
-
-        # Frame output / riwayat
         output_frame = tk.LabelFrame(
             main_frame,
             text=" Detail & Riwayat Pengiriman ",
@@ -522,8 +480,6 @@ class CargoFlowApp:
             pady=6
         )
         self.output.pack(fill="both", expand=True)
-
-        # ====== STATUS BAR DI BAWAH ======
         self.status_bar = tk.Label(
             self.root,
             textvariable=self.status_var,
@@ -538,7 +494,6 @@ class CargoFlowApp:
         )
         self.status_bar.pack(side="bottom", fill="x")
 
-        # setelah UI siap, jika sudah ada riwayat, tampilkan lagi
         self.refresh_output()
 
     def refresh_output(self):
@@ -563,25 +518,20 @@ class CargoFlowApp:
         """Ganti tema lalu rebuild UI."""
         self.theme = "light" if self.theme == "dark" else "dark"
 
-        # hapus semua widget lama
         for w in self.root.winfo_children():
             w.destroy()
 
-        # bangun ulang UI dengan tema baru
         self.setup_ui()
 
-    # ========================= LOGIC =========================
     def update_merek(self, event):
         jenis = self.cb_transport.get()
         transport = self.transport_options[jenis]
 
-        # merek_list sekarang dict: {merek: tarif}
         merek_list = list(transport.merek_list.keys())
         self.cb_merek.config(values=merek_list)
         if merek_list:
             self.cb_merek.current(0)
 
-        # update warna indikator transport
         warna = WARNA_TRANSPORT.get(jenis, "#e9f2ff")
         self.lbl_transport_color.config(bg=warna)
 
@@ -591,7 +541,6 @@ class CargoFlowApp:
         return f"ID{letters}{numbers}"
 
     def proses_pengiriman(self):
-        # Validasi berat
         try:
             berat = float(self.ent_berat.get())
             if berat <= 0:
@@ -618,14 +567,10 @@ class CargoFlowApp:
 
         transport = self.transport_options[self.cb_transport.get()]
         merek = self.cb_merek.get()
-
-        # Cek jarak kota
         jarak = JARAK_KOTA.get((asal, tujuan)) or JARAK_KOTA.get((tujuan, asal))
         if not jarak:
             messagebox.showerror("Error", "Jarak kota tidak ada di database.")
             return
-
-        # Hitung harga + faktor kota (pakai tarif per merek)
         tarif_merek = transport.merek_list[merek]
         harga_dasar = tarif_merek * berat
         faktor_asal = FAKTOR_KOTA.get(asal, 1.0)
@@ -653,13 +598,10 @@ class CargoFlowApp:
         self.riwayat_pengiriman.append(data)
         self.tracking_database[tracking] = data
 
-        # Tampilkan di output
         self.refresh_output()
 
-        # update status bar
         self.status_var.set(f"Pengiriman terakhir tersimpan. Tracking Code: {tracking}")
 
-    # ========================= TRACKING =========================
     def open_tracking_window(self):
         win = tk.Toplevel(self.root)
         win.title("Tracking Pengiriman")
@@ -692,10 +634,6 @@ class CargoFlowApp:
                   pady=5,
                   command=cek).pack(pady=15)
 
-
-# =========================
-# MAIN PROGRAM
-# =========================
 root = tk.Tk()
 app = CargoFlowApp(root)
 root.mainloop()
